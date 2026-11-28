@@ -1,0 +1,8 @@
+{
+  "name": "gwanggyo1-darakbang",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.1"
+  }
+}

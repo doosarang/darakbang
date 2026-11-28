@@ -1,6 +1,6 @@
 :root { --navy:#24344b; --blue:#526d9a; --sky:#eaf2f7; --paper:#fffdf9; --line:#dbe3e7; --coral:#c96e5b; --gold:#d29a53; }
 * { box-sizing:border-box; } html { scroll-behavior:smooth; } body { margin:0; color:var(--navy); background:var(--sky); font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
-.forest-page { position:relative; min-height:100vh; overflow:hidden; background:linear-gradient(160deg,#eff7f8 0%,#e7edf6 50%,#f8f3ea 100%); }
+.forest-page { position:relative; min-height:100vh; overflow:clip; background:linear-gradient(160deg,#eff7f8 0%,#e7edf6 50%,#f8f3ea 100%); }
 .forest-page::before,.forest-page::after { position:absolute; z-index:0; content:""; border-radius:50%; filter:blur(2px); }
 .forest-page::before { width:470px; height:470px; top:-210px; right:-145px; background:rgba(181,208,216,.44); } .forest-page::after { width:390px; height:390px; bottom:-190px; left:-175px; background:rgba(232,202,160,.30); }
 .sunlight,.leaf { display:none; }
@@ -16,3 +16,44 @@ h1 { margin:0; color:var(--navy); font-family:"Gowun Batang",serif; font-size:cl
 .schedule-list { overflow:hidden; border:1px solid var(--line); border-radius:11px; }.schedule-row { display:grid; grid-template-columns:1.25fr 1fr; min-height:40px; background:rgba(255,255,255,.8); border-bottom:1px solid var(--line); }.schedule-row:last-child { border-bottom:0; }.schedule-row time,.schedule-row strong { display:flex; align-items:center; padding:7px 11px; font-weight:400; }.schedule-row time { color:#748497; border-right:1px solid var(--line); font-size:13px; }.schedule-row strong { justify-content:center; color:var(--navy); font-size:15px; }.schedule-row:nth-child(odd) { background:#f8fafb; }.schedule-row.current-schedule { background:#fff4df; box-shadow:inset 4px 0 0 var(--gold); }.schedule-row.current-schedule time,.schedule-row.current-schedule strong { color:var(--coral); font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-weight:800; }.schedule-note { margin:10px 0 0; color:#85909b; text-align:center; font-size:11px; }
 .info-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px; }.info-card { padding:18px 15px; background:rgba(255,253,249,.78); border:1px solid rgba(255,255,255,.95); border-radius:15px; box-shadow:0 7px 15px rgba(47,67,90,.07); }.card-icon { display:block; color:var(--gold); font-size:19px; }.info-card h2 { margin:5px 0; font-family:"Gowun Batang",serif; font-size:16px; }.info-card p { min-height:48px; margin:0 0 10px; color:#617082; font-size:12px; line-height:1.5; }.info-card a { color:var(--coral); font-size:12px; font-weight:700; text-decoration:none; }
 @media (max-width:440px) { .content-wrap { width:min(100% - 24px,720px); }.quick-links { gap:8px; }.quick-links a { min-height:48px; font-size:13px; }.info-grid { grid-template-columns:1fr; }.title-box { padding:18px 12px 17px; }.today-card { border-radius:21px; }.info-card p { min-height:auto; } }
+
+.prayer-edit-note { margin:-5px 0 18px; color:#687a8b; font-size:12px; line-height:1.55; }
+.prayer-identity { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 auto 8px; }
+.prayer-identity label { color:var(--navy); font-size:14px; font-weight:700; }
+.prayer-identity select { min-width:150px; min-height:44px; padding:8px 12px; color:var(--navy); font:inherit; font-size:15px; background:#fff; border:1px solid #b8c8d5; border-radius:9px; }
+.prayer-sync-status { min-height:20px; margin:0 0 16px; color:#687a8b; font-size:12px; }
+.prayer-paper { position:relative; }
+.prayer-paper h3 { padding-right:58px; }
+.prayer-edit-toggle { position:absolute; top:16px; right:16px; min-width:48px; min-height:40px; padding:6px 10px; color:var(--blue); font:inherit; font-size:13px; font-weight:700; background:#fff; border:1px solid var(--line); border-radius:9px; cursor:pointer; }
+.prayer-edit-toggle[hidden] { display:none; }
+.prayer-edit-toggle:disabled { opacity:.55; cursor:not-allowed; }
+.prayer-edit-toggle:focus-visible,.prayer-editor button:focus-visible,.quick-links a:focus-visible,.quick-links button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.prayer-editor { margin-top:16px; padding-top:15px; border-top:1px solid var(--line); }
+.prayer-editor[hidden] { display:none; }
+.prayer-editor label { display:block; margin-bottom:8px; color:var(--navy); font-size:13px; font-weight:700; }
+.prayer-editor textarea { display:block; width:100%; min-height:150px; padding:12px; color:var(--navy); font:inherit; font-size:15px; line-height:1.6; resize:vertical; border:1px solid #b8c8d5; border-radius:9px; background:#fff; }
+.prayer-editor-actions { display:flex; gap:8px; margin-top:10px; }
+.prayer-editor-actions button { min-height:44px; padding:8px 18px; font:inherit; font-size:14px; font-weight:700; border-radius:9px; cursor:pointer; }
+.prayer-editor-actions button[type="submit"] { color:#fff; background:var(--blue); border:1px solid var(--blue); }
+.prayer-editor-actions button[type="button"] { color:var(--blue); background:#fff; border:1px solid var(--line); }
+.prayer-editor-status { margin:8px 0 0; color:var(--coral); font-size:13px; }
+
+@media (max-width:600px) {
+  .content-wrap { width:calc(100% - 24px); padding-top:20px; }
+  .hero-copy { margin:13px 8px 18px; font-size:14px; line-height:1.5; }
+  .quick-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .quick-links a { grid-column:1 / -1; }
+  .quick-links a,.quick-links button { min-height:52px; padding:10px 7px; font-size:14px; line-height:1.25; }
+  .meditation-section,.prayer-schedule { padding:22px 14px 18px; }
+  .meditation-item { grid-template-columns:48px minmax(0,1fr); gap:10px; padding:14px 11px; }
+  .meditation-item time { font-size:16px; }
+  .meditation-item .passage { font-size:12px; }
+  .meditation-item h3 { font-size:19px; line-height:1.35; }
+  .meditation-item .verse { padding:10px; font-size:14px; font-weight:400; line-height:1.65; }
+  .meditation-item p:last-child { font-size:15px; font-weight:400; line-height:1.7; letter-spacing:-.02em; }
+  .schedule-row { min-height:46px; }
+  .schedule-row time { font-size:14px; }
+  .schedule-row strong { font-size:16px; }
+  .prayer-paper li { font-size:15px; font-weight:400; line-height:1.7; }
+  .prayer-edit-toggle { min-height:44px; }
+}
