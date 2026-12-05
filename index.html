@@ -17,6 +17,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      .schedule-list { max-height: 248px; overflow-y: auto; overscroll-behavior: contain; }
+      .prayer-paper h3 { padding-right: 68px; }
+    </style>
   </head>
   <body>
     <main class="forest-page">
@@ -46,12 +50,9 @@
             <h2 id="meditation-title">말씀묵상</h2>
           </div>
           <div class="meditation-list">
-            <article class="meditation-item current" data-content-date="2026-11-28">
-              <time id="meditation-item-date" datetime="">오늘 <small></small></time>
-              <div><p class="passage">욥기 16:19</p><h3>모순을 가진 기도라도</h3><p class="verse">19 지금 나의 증인이 하늘에 계시고 나의 중보자가 높은 데 계시니라</p><p>욥은 엘리바스의 비난에 반박하며 하나님을 향해 원망을 쏟아냅니다. 그런데 그 원망이 채 가시기도 전에, 욥은 동시에 “하늘에 나의 증인이 계시다”며 자신을 변호해 주실 하나님을 붙듭니다. 원망과 신뢰, 이 둘이 어떻게 한 사람의 고백 안에 함께 있을 수 있을까요? 이것이야말로 불완전한 인간의 가장 정직한 얼굴입니다. 하나님은 다듬어진 말만 담긴 기도를 받으시는 분이 아니라, 우리 안의 두 마음까지도 그대로 안아 받으시는 분입니다. 욥을 통해 하나님은 정돈되지 않은 기도조차 외면하지 않으심을 보여주십니다. 모순을 가지고 나아갑시다. 그럼에도 받아주고 품어주시는 하나님께 나아갑시다.</p></div>
-            </article>
+            <article class="meditation-item current"><time id="meditation-item-date"></time><div><p class="passage" id="meditation-passage"></p><h3 id="meditation-topic"></h3><p class="verse" id="meditation-message"></p><p id="meditation-detail"></p></div></article>
           </div>
-          <a class="source-link" href="https://www.woorichurch.org/modu/ebook/ebook.asp?seq=15" target="_blank" rel="noopener noreferrer">분당우리교회 한 구절 묵상 원문 보기 ↗</a>
+          <a id="meditation-source" class="source-link" href="https://www.woorichurch.org/modu/ebook/ebook.asp?seq=15" target="_blank" rel="noopener noreferrer">분당우리교회 한 구절 묵상 원문 보기 ↗</a>
         </section>
 
         <section id="meditation-schedule" class="prayer-schedule" aria-labelledby="meditation-schedule-title" hidden>
@@ -79,25 +80,14 @@
             <div class="schedule-row" role="listitem" data-start="2026-12-28" data-end="2027-01-02"><time datetime="2026-12-28">12/28 ~ 1/2</time><strong>원유상</strong></div>
             <div class="schedule-row" role="listitem" data-start="2027-01-04" data-end="2027-01-09"><time datetime="2027-01-04">1/4 ~ 1/9</time><strong>김영두</strong></div>
           </div>
+          <p id="schedule-status" class="schedule-note" role="status"></p>
           <p class="schedule-note">순서는 다락방 상황에 따라 조정될 수 있습니다.</p>
         </section>
 
         <section id="prayers" class="today-card" aria-labelledby="today-title" hidden>
           <p class="date" id="today-date">2026년 2학기</p>
           <h2 id="today-title">다락방 기도제목</h2>
-          <p class="prayer-edit-note">내 이름을 선택한 뒤 기도제목을 수정할 수 있습니다. 저장한 내용은 모두에게 보입니다. 로그인 없이 운영되므로 본인 여부를 확인하지는 않습니다.</p>
-          <div class="prayer-identity">
-            <label for="prayer-person">내 이름</label>
-            <select id="prayer-person">
-              <option value="">이름 선택</option>
-              <option value="김광택">김광택</option>
-              <option value="김환">김환</option>
-              <option value="김영두">김영두</option>
-              <option value="서한승">서한승</option>
-              <option value="원유상">원유상</option>
-              <option value="윤대식">윤대식</option>
-            </select>
-          </div>
+          <p class="prayer-edit-note">각 이름 옆 수정 버튼을 눌러 기도제목을 수정할 수 있습니다. 저장한 내용은 모두에게 보입니다. 로그인 없이 운영되므로 본인 여부는 확인하지 않습니다. 순원끼리만 주소를 공유해 주세요.</p>
           <p class="prayer-sync-status" id="prayer-sync-status" role="status">공동 저장소에 연결 중입니다.</p>
           <div class="prayer-list">
             <article class="prayer-paper" data-person="김광택">
@@ -165,33 +155,50 @@
       const meditationDate = document.querySelector('#meditation-date');
       const meditationItemDate = document.querySelector('#meditation-item-date');
 
-      const dateParts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date()).reduce((parts, part) => {
-        parts[part.type] = part.value;
-        return parts;
-      }, {});
-      const { year, month, day } = dateParts;
-      const todayKey = `${year}-${month}-${day}`;
-      const contentDate = document.querySelector('.meditation-item').dataset.contentDate || todayKey;
-      const [contentYear, contentMonth, contentDay] = contentDate.split('-');
-      const contentWeekday = new Intl.DateTimeFormat('ko-KR', {
-        timeZone: 'Asia/Seoul',
-        weekday: 'short'
-      }).format(new Date(`${contentDate}T00:00:00+09:00`));
-      const isTodayMeditation = contentDate === todayKey;
-      meditationDate.textContent = `${contentYear}년 ${Number(contentMonth)}월 ${Number(contentDay)}일 · ${isTodayMeditation ? '오늘의 말씀' : '마지막 확인된 말씀 (오늘 원본 없음)'}`;
-      meditationItemDate.dateTime = contentDate;
-      meditationItemDate.innerHTML = `${Number(contentMonth)}/${Number(contentDay)} <small>${contentWeekday}</small>`;
-
-      document.querySelectorAll('.schedule-row').forEach((row) => {
-        const isCurrent = todayKey >= row.dataset.start && todayKey <= row.dataset.end;
-        row.classList.toggle('current-schedule', isCurrent);
-        if (isCurrent) row.setAttribute('aria-current', 'date');
-      });
+      const topics = ["구유", "참 빛", "다윗의 자손", "여자의 후손", "친구", "대속물", "평강의 왕", "쉼터", "참포도나무", "생명의 떡", "생수", "선한 목자", "양의 문", "의의 태양", "모퉁잇돌", "산성", "대제사장", "중보자", "대언자", "부활의 열매", "신랑", "교회의 머리", "승리자", "영광의 소망", "예수 그리스도"];
+      const calendarURL = 'https://www.woorichurch.org/sub/christmas/christmas_advent_calendar_glass.asp';
+      const scheduleList = document.querySelector('.schedule-list');
+      const scheduleRows = [...scheduleList.querySelectorAll('.schedule-row')];
+      const todayInSeoul = () => new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date()).reduce((out, part) => (out[part.type] = part.value, out), {});
+      let renderedDate = '';
+      function updateDay(force = false) {
+        const { year, month, day } = todayInSeoul();
+        const key = `${year}-${month}-${day}`;
+        if (!force && key === renderedDate) return;
+        renderedDate = key;
+        const weekday = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', weekday:'short'}).format(new Date(`${key}T00:00:00+09:00`));
+        meditationDate.textContent = `${year}년 ${Number(month)}월 ${Number(day)}일 · 오늘의 말씀`;
+        meditationItemDate.dateTime = key;
+        meditationItemDate.innerHTML = `${Number(month)}/${Number(day)} <small>${weekday}</small>`;
+        const passage = document.querySelector('#meditation-passage');
+        const topic = document.querySelector('#meditation-topic');
+        const message = document.querySelector('#meditation-message');
+        const detail = document.querySelector('#meditation-detail');
+        const source = document.querySelector('#meditation-source');
+        const advent = year === '2026' && month === '12' && Number(day) <= 25;
+        passage.textContent = advent ? `그리스도 묵상 캘린더 · ${Number(day)}일차` : '분당우리교회 한 구절 묵상';
+        topic.textContent = advent ? topics[Number(day)-1] : '오늘의 말씀 원문 보기';
+        message.textContent = advent ? '성탄을 기다리며 오늘의 주제를 통해 예수 그리스도를 묵상합니다.' : '오늘 날짜의 말씀은 교회 공식 원문에서 확인해 주세요.';
+        detail.textContent = advent ? '아래 공식 링크에서 해당 날짜의 말씀, 묵상 전문과 영상·찬양을 확인할 수 있습니다.' : '이전 날짜의 말씀을 오늘 말씀으로 표시하지 않습니다.';
+        if (key === '2026-12-05') message.textContent = '요한복음 15:12–15 · 종이 아닌 친구로 불러주신 주님';
+        source.href = advent ? `${calendarURL}?day=${day}&lef=1` : 'https://www.woorichurch.org/modu/ebook/ebook.asp?seq=15';
+        source.textContent = advent ? '분당우리교회 오늘의 그리스도 묵상 원문 보기 ↗' : '분당우리교회 한 구절 묵상 원문 보기 ↗';
+        const current = scheduleRows.filter(row => key >= row.dataset.start && key <= row.dataset.end);
+        const future = scheduleRows.filter(row => row.dataset.start > key);
+        const past = scheduleRows.filter(row => row.dataset.end < key).reverse();
+        scheduleRows.forEach(row => {
+          row.classList.toggle('current-schedule', current.includes(row));
+          if (current.includes(row)) row.setAttribute('aria-current','date'); else row.removeAttribute('aria-current');
+        });
+        scheduleList.replaceChildren(...current,...future,...past);
+        scheduleList.scrollTop = 0;
+        document.querySelector('#schedule-status').textContent = current.length ? '오늘 담당자 → 다음 순서 → 지난 순서 (아래로 스크롤)' : '오늘 배정 없음 · 다음 순서와 지난 순서';
+      }
+      updateDay();
+      setInterval(updateDay, 30000);
+      document.addEventListener('visibilitychange', () => {if (!document.hidden) updateDay();});
 
       prayerToggle.addEventListener('click', () => {
         prayers.hidden = false;
@@ -200,12 +207,12 @@
       });
 
       scheduleToggle.addEventListener('click', () => {
+        updateDay(true);
         meditationSchedule.hidden = false;
         scheduleToggle.setAttribute('aria-expanded', 'true');
         meditationSchedule.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
-      const personSelect = document.querySelector('#prayer-person');
       const prayerSyncStatus = document.querySelector('#prayer-sync-status');
       const prayerCards = [...document.querySelectorAll('.prayer-paper')];
       const basePrayers = Object.fromEntries(prayerCards.map((paper) => [
@@ -215,12 +222,6 @@
       let sharedPrayers = {};
       let prayerServerReady = false;
 
-      try {
-        personSelect.value = localStorage.getItem('gwanggyo1-selected-person') || '';
-      } catch (error) {
-        personSelect.value = '';
-      }
-
       const renderPrayerItems = (list, items) => {
         list.replaceChildren(...items.map((item) => {
           const li = document.createElement('li');
@@ -228,29 +229,6 @@
           return li;
         }));
       };
-
-      const showOwnEditButton = () => {
-        prayerCards.forEach((paper) => {
-          const button = paper.querySelector('.prayer-edit-toggle');
-          if (!button) return;
-          button.hidden = paper.dataset.person !== personSelect.value;
-          if (button.hidden) {
-            const editor = paper.querySelector('.prayer-editor');
-            editor.hidden = true;
-            button.textContent = '수정';
-            button.setAttribute('aria-expanded', 'false');
-          }
-        });
-      };
-
-      personSelect.addEventListener('change', () => {
-        try {
-          localStorage.setItem('gwanggyo1-selected-person', personSelect.value);
-        } catch (error) {
-          // Name selection still works when browser storage is unavailable.
-        }
-        showOwnEditButton();
-      });
 
       const loadSharedPrayers = async () => {
         try {
@@ -286,7 +264,7 @@
         editToggle.setAttribute('aria-label', `${person} 형제 기도제목 수정`);
         editToggle.setAttribute('aria-expanded', 'false');
         editToggle.disabled = true;
-        editToggle.hidden = personSelect.value !== person;
+        editToggle.hidden = false;
 
         const editor = document.createElement('form');
         editor.className = 'prayer-editor';
@@ -318,6 +296,7 @@
         editor.append(label, textarea, actions, status);
         paper.append(editToggle, editor);
 
+        let editVersion = 0;
         const closeEditor = () => {
           editor.hidden = true;
           editToggle.textContent = '수정';
@@ -329,6 +308,7 @@
             closeEditor();
             return;
           }
+          editVersion = sharedPrayers[person]?.version || 0;
           textarea.value = [...list.querySelectorAll('li')].map((item) => item.textContent).join('\n');
           status.textContent = '';
           editor.hidden = false;
@@ -354,12 +334,12 @@
             const response = await fetch('/api/prayers', {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ person, items, version: sharedPrayers[person]?.version || 0 })
+              body: JSON.stringify({ person, items, version: editVersion })
             });
             const result = await response.json();
             if (!response.ok) {
               status.textContent = result.error || '저장하지 못했습니다.';
-              if (response.status === 409) await loadSharedPrayers();
+              if (response.status === 409) { await loadSharedPrayers(); status.textContent = '다른 기기에서 먼저 수정했습니다. 입력 내용을 별도로 복사한 뒤 닫고 다시 열어 최신 내용을 확인해 주세요.'; }
               return;
             }
             sharedPrayers[person] = { items: result.items, version: result.version };
@@ -373,7 +353,6 @@
         });
       });
 
-      showOwnEditButton();
       loadSharedPrayers();
       setInterval(loadSharedPrayers, 60000);
     </script>
